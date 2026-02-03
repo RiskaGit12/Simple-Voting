@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buat Polling Baru</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #ff7e5f 0%, #feb47b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .form-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #ff7e5f;
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.1);
+        }
+        textarea {
+            height: 120px;
+            resize: vertical;
+        }
+        .options-container {
+            margin-top: 10px;
+        }
+        .option-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .option-input input {
+            flex: 1;
+        }
+        .btn {
+            display: inline-block;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #4CAF50 0%, #2E7D32 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(76, 175, 80, 0.3);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #757575 0%, #424242 100%);
+            margin-left: 15px;
+        }
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(117, 117, 117, 0.3);
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+            margin-top: 10px;
+        }
+        .btn-add:hover {
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        }
+        .btn-remove {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            padding: 10px 20px;
+        }
+        .btn-remove:hover {
+            box-shadow: 0 10px 20px rgba(244, 67, 54, 0.3);
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        .instructions {
+            background: #e8f5e9;
+            color: #2E7D32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+        .form-footer {
+            display: flex;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 15px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .form-footer {
+                flex-direction: column;
+            }
+            .btn-secondary {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-plus-circle"></i> Buat Polling Baru</h1>
+            <p>Buat polling kustom dan bagikan dengan orang lain</p>
+        </div>
+
+        <% if (locals.error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
+            </div>
+        <% } %>
+
+        <% if (locals.success) { %>
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i> <%= success %>
+            </div>
+        <% } %>
+
+        <div class="instructions">
+            <i class="fas fa-info-circle"></i> 
+            Minimal 2 opsi diperlukan. ID polling akan dibuat otomatis jika dikosongkan.
+        </div>
+
+        <form action="/create" method="POST">
+            <div class="form-group">
+                <label for="title">
+                    <i class="fas fa-heading"></i> Judul Polling *
+                </label>
+                <input type="text" id="title" name="title" required 
+                       placeholder="Contoh: Bahasa Pemrograman Terbaik 2026"
+                       value="<%= formData && formData.title || '' %>">
+            </div>
+
+            <div class="form-group">
+                <label for="description">
+                    <i class="fas fa-align-left"></i> Deskripsi
+                </label>
+                <textarea id="description" name="description" 
+                          placeholder="Deskripsikan polling Anda (opsional)"><%= formData && formData.description || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>
+                    <i class="fas fa-list-ol"></i> Opsi Polling *
+                </label>
+                <div class="options-container" id="optionsContainer">
+                    <% 
+                        let options = [];
+                        if (formData && formData.options) {
+                            options = Array.isArray(formData.options) ? formData.options : [formData.options];
+                        } else {
+                            options = ['', ''];
+                        }
+                        
+                        options.forEach((option, index) => {
+                    %>
+                        <div class="option-input">
+                            <input type="text" 
+                                   name="options" 
+                                   placeholder="Opsi <%= index + 1 %>" 
+                                   value="<%= option %>"
+                                   <%= index < 2 ? 'required' : '' %>>
+                            <% if (index >= 2) { %>
+                                <button type="button" class="btn btn-remove" onclick="removeOption(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            <% } %>
+                        </div>
+                    <% }) %>
+                </div>
+                <button type="button" class="btn btn-add" onclick="addOption()">
+                    <i class="fas fa-plus"></i> Tambah Opsi Lainnya
+                </button>
+            </div>
+
+            <div class="form-group">
+                <label for="poll_id">
+                    <i class="fas fa-fingerprint"></i> ID Polling Kustom (Opsional)
+                </label>
+                <input type="text" id="poll_id" name="poll_id" 
+                       placeholder="Contoh: bahasa-pemrograman-2026"
+                       value="<%= formData && formData.poll_id || '' %>">
+                <small style="color: #666; font-size: 0.9rem;">Kosongkan untuk ID otomatis</small>
+            </div>
+
+            <div class="form-footer">
+                <button type="submit" class="btn">
+                    <i class="fas fa-check-circle"></i> Buat Polling
+                </button>
+                <a href="/" class="btn btn-secondary">
+                    <i class="fas fa-times-circle"></i> Batal
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        let optionCount = <%= options.length %>;
+
+        function addOption() {
+            optionCount++;
+            const optionsContainer = document.getElementById('optionsContainer');
+            const optionDiv = document.createElement('div');
+            optionDiv.className = 'option-input';
+            optionDiv.innerHTML = `
+                <input type="text" 
+                       name="options" 
+                       placeholder="Opsi ${optionCount}" 
+                       required>
+                <button type="button" class="btn btn-remove" onclick="removeOption(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            `;
+            optionsContainer.appendChild(optionDiv);
+        }
+
+        function removeOption(button) {
+            const optionInputs = document.querySelectorAll('.option-input');
+            if (optionInputs.length > 2) {
+                button.parentElement.remove();
+                optionCount--;
+                // Update placeholders
+                document.querySelectorAll('.option-input input').forEach((input, index) => {
+                    input.placeholder = `Opsi ${index + 1}`;
+                });
+            }
+        }
+
+        // Form validation
+        document.querySelector('form').addEventListener('submit', function(e) {
+            const options = document.querySelectorAll('input[name="options"]');
+            const validOptions = Array.from(options).filter(input => input.value.trim() !== '');
+            
+            if (validOptions.length < 2) {
+                e.preventDefault();
+                alert('Harap berikan minimal 2 opsi untuk polling Anda.');
+                return false;
+            }
+            
+            // Nonaktifkan input opsi yang kosong
+            options.forEach(input => {
+                if (input.value.trim() === '') {
+                    input.disabled = true;
+                }
+            });
+            
+            // Konfirmasi sebelum membuat polling
+            const confirmed = confirm('Apakah Anda yakin ingin membuat polling ini?');
+            if (!confirmed) {
+                e.preventDefault();
+                return false;
+            }
+        });
+        
+        // Auto-focus pada input judul
+        document.addEventListener('DOMContentLoaded', function() {
+            const titleInput = document.getElementById('title');
+            if (titleInput) {
+                titleInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= results.title %> - Hasil</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .total-votes {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #11998e;
+            margin-bottom: 10px;
+        }
+        .vote-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .results {
+            margin-bottom: 40px;
+        }
+        .result-item {
+            margin-bottom: 25px;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+        .option-name {
+            font-size: 1.2rem;
+            color: #333;
+        }
+        .vote-count {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .percentage-bar {
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 5px;
+            position: relative;
+        }
+        .percentage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #11998e, #38ef7d);
+            border-radius: 15px;
+            transition: width 1.5s ease-in-out;
+            width: 0%;
+        }
+        .percentage-text {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            flex: 1;
+            padding: 18px;
+            text-align: center;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+        .btn-vote {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        .btn-vote:hover {
+            box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3);
+        }
+        .btn-home {
+            background: linear-gradient(135deg, #757575 0%, #424242 100%);
+        }
+        .btn-home:hover {
+            box-shadow: 0 10px 20px rgba(117, 117, 117, 0.3);
+        }
+        .winner {
+            background: #fff8e1;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .winner-icon {
+            font-size: 2rem;
+            color: #ffc107;
+            margin-bottom: 10px;
+        }
+        .winner-text {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 600;
+        }
+        .refresh-info {
+            text-align: center;
+            color: #666;
+            margin-top: 20px;
+            font-size: 0.9rem;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <% if (locals.error) { %>
+            <div class="alert alert-error">
+                <i class="fas fa-exclamation-triangle"></i> <%= error %>
+            </div>
+        <% } %>
+
+        <div class="header">
+            <h1><i class="fas fa-chart-pie"></i> <%= results.title %></h1>
+            <p><%= results.description || 'Hasil Polling' %></p>
+        </div>
+
+        <div class="stats">
+            <div class="total-votes"><%= results.total_votes %></div>
+            <div class="vote-label">Total Suara</div>
+        </div>
+
+        <div class="results">
+            <% 
+                // Cari pemenang
+                let winner = null;
+                let maxVotes = 0;
+                results.options.forEach(option => {
+                    if (option.votes > maxVotes) {
+                        maxVotes = option.votes;
+                        winner = option;
+                    }
+                });
+            %>
+            
+            <% results.options.forEach(option => { %>
+                <div class="result-item">
+                    <div class="result-header">
+                        <div class="option-name">
+                            <% if (option === winner && results.total_votes > 0) { %>
+                                <i class="fas fa-crown" style="color: #ffc107;"></i>
+                            <% } %>
+                            <%= option.name %>
+                        </div>
+                        <div class="vote-count"><%= option.votes %> suara</div>
+                    </div>
+                    <div class="percentage-bar">
+                        <div class="percentage-fill" id="fill-<%= option.id %>"></div>
+                        <div class="percentage-text" id="text-<%= option.id %>"><%= option.percentage %>%</div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+
+        <% if (winner && results.total_votes > 0) { %>
+            <div class="winner">
+                <div class="winner-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="winner-text">
+                    Pemenang: <strong><%= winner.name %></strong> dengan <%= winner.votes %> suara (<%= winner.percentage %>%)
+                </div>
+            </div>
+        <% } %>
+
+        <div class="buttons">
+            <a href="/poll/<%= results.poll_id %>" class="btn btn-vote">
+                <i class="fas fa-vote-yea"></i> Beri Suara Lagi
+            </a>
+            <a href="/" class="btn btn-home">
+                <i class="fas fa-home"></i> Kembali ke Beranda
+            </a>
+        </div>
+
+        <div class="refresh-info">
+            <p><i class="fas fa-sync-alt"></i> Hasil diperbarui secara real-time. Halaman akan refresh otomatis setiap 10 detik.</p>
+        </div>
+    </div>
+
+    <script>
+        // Animasi bar persentase saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            <% results.options.forEach(option => { %>
+                setTimeout(() => {
+                    const fill = document.getElementById('fill-<%= option.id %>');
+                    const text = document.getElementById('text-<%= option.id %>');
+                    if (fill && text) {
+                        fill.style.width = '<%= option.percentage %>%';
+                    }
+                }, <%= option.id * 200 %>);
+            <% }) %>
+            
+            // Auto-refresh hasil setiap 10 detik
+            setInterval(() => {
+                window.location.reload();
+            }, 10000);
+        });
+    </script>
+</body>
+</html>

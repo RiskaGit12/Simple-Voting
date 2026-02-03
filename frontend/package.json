@@ -1,0 +1,15 @@
+{
+  "name": "voting-frontend",
+  "version": "1.0.0",
+  "description": "Simple Voting System Frontend",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "axios": "^1.6.0",
+    "ejs": "^3.1.9"
+  }
+}
